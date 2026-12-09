@@ -33,3 +33,21 @@ col1, col2, col3 = st.columns(3)
 col1.metric("Total revenue", f"€{total_revenue:,.2f}")
 col2.metric("Orders", num_orders)
 col3.metric("Average order value", f"€{avg_order_value:,.2f}")
+
+# --- Data for the last 30 days ---
+start_date = yesterday - pd.Timedelta(days=29)
+last_30 = filtered[filtered["date"] >= start_date]
+
+# --- Line chart: daily revenue ---
+daily_revenue = last_30.groupby("date")["revenue"].sum()
+all_days = pd.date_range(start_date, yesterday)
+daily_revenue = daily_revenue.reindex(all_days, fill_value=0)
+
+st.subheader("Daily revenue (last 30 days)")
+st.line_chart(daily_revenue)
+
+# --- Bar chart: revenue by category ---
+category_revenue = last_30.groupby("category")["revenue"].sum()
+
+st.subheader("Revenue by category (last 30 days)")
+st.bar_chart(category_revenue)
